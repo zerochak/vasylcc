@@ -1,0 +1,21 @@
+---
+import { site, nav } from '../data/site';
+interface Props { current?: string }
+const { current } = Astro.props;
+---
+<header class="frame">
+  <a class="frame__name key-link" href="/" aria-label={`${site.name}, home`}>
+    <span>{site.name}</span>
+  </a>
+  <nav class="frame__nav" aria-label="Principale">
+    <ul>
+      {nav.map((n) => (
+        <li>
+          <a class="key-link" href={n.href} data-nav-key={n.key} aria-current={current === n.key ? 'page' : undefined}>
+            {n.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>

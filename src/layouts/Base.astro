@@ -1,200 +1,81 @@
 ---
-import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
+import Header from '../components/Header.astro';
+import Finale from '../components/Finale.astro';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
 
 interface Props {
   title?: string;
   description?: string;
+  current?: 'lavori';
+  bare?: boolean; // no finale (404)
 }
-
-const {
-  title = `${site.name} — ${site.role}`,
-  description = site.tagline,
-} = Astro.props;
+const { title, description = site.description, current, bare = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role.toLowerCase()} a ${site.city}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'IT' },
+  sameAs: [site.linkedin],
+};
 ---
-
 <!doctype html>
-<html lang="it">
+<html lang="it" transition:animate="none">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <title>{title}</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#020b12" />
-
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0e1320" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href="/fonts/martian-100_800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
   </head>
   <body>
-    <a class="skip" href="#home">Salta al contenuto</a>
-
-    <slot />
-
-    <!-- visual FX -->
-    <div class="fx-vignette" aria-hidden="true"></div>
-    <div class="fx-overlay" aria-hidden="true"></div>
-    <div class="fx-frame" aria-hidden="true"></div>
-
-    <!-- help overlay -->
-    <div class="help" id="help-overlay" role="dialog" aria-modal="true" aria-label="Aiuto comandi">
-      <div class="help-panel box">
-        <h2 class="h-section">// Comandi</h2>
-        <div class="help-row"><span>Muovi selezione</span><span>W A S D · ↑ ↓ ← → · H J K L</span></div>
-        <div class="help-row"><span>Apri / attiva</span><span>Enter · Spazio</span></div>
-        <div class="help-row"><span>Vai a sezione</span><span>1 · 2 · 3 · 4</span></div>
-        <div class="help-row"><span>Torna su</span><span>G</span></div>
-        <div class="help-row"><span>Deseleziona / chiudi</span><span>Esc</span></div>
-        <div class="help-row"><span>Questo pannello</span><span>?</span></div>
-        <p class="mono-label" style="margin-top:1.4rem;">
-          Premi <kbd style="background:var(--g2);color:var(--b3);padding:.1em .5em;border-radius:2px;">Esc</kbd> per chiudere ·
-          <button data-help-close type="button" style="all:unset;cursor:pointer;color:var(--g1);text-decoration:underline;">chiudi</button>
-        </p>
-      </div>
+    <a class="skip-link" href="#main">Vai al contenuto</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true">
+      {Array.from({ length: 8 }, () => <div class="warp" />)}
     </div>
-
+    <Header current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {!bare && <Finale />}
     <script>
-      // cursor → CSS vars (drives the radial glow on <body>)
-      (() => {
-        let raf = 0;
-        let tx = innerWidth / 2;
-        let ty = innerHeight / 2;
-        const root = document.documentElement.style;
-        addEventListener('pointermove', (e) => {
-          tx = e.clientX;
-          ty = e.clientY;
-          if (!raf) {
-            raf = requestAnimationFrame(() => {
-              root.setProperty('--mx', tx + 'px');
-              root.setProperty('--my', ty + 'px');
-              root.setProperty('--mxf', (tx / innerWidth).toFixed(4));
-              root.setProperty('--myf', (ty / innerHeight).toFixed(4));
-              raf = 0;
-            });
-          }
-        }, { passive: true });
-      })();
-    </script>
-    <script>
-      // Toggle body.is-scrolling while the page is moving — gates glitch FX.
-      (() => {
-        let t = 0;
-        addEventListener(
-          'scroll',
-          () => {
-            document.body.classList.add('is-scrolling');
-            clearTimeout(t);
-            t = window.setTimeout(
-              () => document.body.classList.remove('is-scrolling'),
-              160
-            );
-          },
-          { passive: true }
-        );
-      })();
-    </script>
-    <script>
-      // Inertial smooth scrolling (lerp) + smooth anchor jumps.
-      (() => {
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const coarse = matchMedia('(pointer: coarse)').matches;
-        const inertial = !reduce && !coarse;
-
-        const maxScroll = () =>
-          (document.documentElement.scrollHeight || 0) - window.innerHeight;
-
-        let target = window.scrollY;
-        let current = target;
-        let raf = 0;
-        let animating = false; // we drive the scroll → don't resync target
-
-        const loop = () => {
-          current += (target - current) * 0.12;
-          if (Math.abs(target - current) < 0.4) {
-            current = target;
-            window.scrollTo(0, current);
-            raf = 0;
-            animating = false;
-            return;
-          }
-          window.scrollTo(0, current);
-          raf = requestAnimationFrame(loop);
-        };
-
-        const goTo = (y) => {
-          target = Math.max(0, Math.min(maxScroll(), y));
-          animating = true;
-          if (!raf) raf = requestAnimationFrame(loop);
-        };
-
-        if (inertial) {
-          addEventListener(
-            'wheel',
-            (e) => {
-              if (e.ctrlKey) return; // pinch-zoom
-              e.preventDefault();
-              goTo(target + e.deltaY);
-            },
-            { passive: false }
-          );
-
-          // External scroll (keyboard nav, drag): follow it.
-          addEventListener(
-            'scroll',
-            () => {
-              if (!animating) {
-                target = current = window.scrollY;
-              }
-            },
-            { passive: true }
-          );
-        }
-
-        // Smooth scroll for in-page anchor clicks (#home, #lavori, …).
-        document.addEventListener('click', (e) => {
-          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) {
-            return;
-          }
-          const a = (e.target instanceof Element
-            ? e.target.closest('a[href^="#"]')
-            : null);
-          if (!a) return;
-          const hash = a.getAttribute('href');
-          if (!hash || hash === '#') return;
-          let el = null;
-          try {
-            el = document.querySelector(hash);
-          } catch {
-            return;
-          }
-          if (!el) return;
-          e.preventDefault();
-          const y = el.getBoundingClientRect().top + window.scrollY;
-          if (inertial) {
-            goTo(y);
-          } else {
-            el.scrollIntoView({
-              behavior: reduce ? 'auto' : 'smooth',
-              block: 'start',
-            });
-          }
-          history.pushState(null, '', hash);
-        });
-      })();
-    </script>
-    <script>
-      import '../scripts/keynav.ts';
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
     </script>
   </body>
 </html>

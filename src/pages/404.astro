@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Schema from '../components/Schema.astro';
+import { lostSchema } from '../data/site';
+---
+<Base title="Tabella non trovata" description="Questa pagina non esiste o è stata spostata. Torna alla home di Vasyl Halushchak." bare>
+  <section class="lost grid">
+    <div class="lost__text">
+      <p class="lost__code"><span class="tnum">404</span></p>
+      <h1 class="lost__h" data-split="lines" data-intro>Tabella non trovata.</h1>
+      <p class="lost__err">SQLSTATE[42S02]: Base table or view not found: 1146 Table 'vasyl.pagine' doesn't exist</p>
+      <p class="lost__p" data-reveal="up" data-intro data-delay="0.3">La chiave punta a una pagina che non esiste, o che è stata spostata. Si riparte dalla tabella principale.</p>
+      <a class="btn" href="/" data-reveal="up" data-intro data-delay="0.4"><span class="btn__label">Torna alla home</span></a>
+    </div>
+    <Schema schema={lostSchema} mode="intro" class="lost__schema" />
+  </section>
+</Base>

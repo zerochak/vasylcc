@@ -1,0 +1,63 @@
+@font-face {
+  font-family: 'Martian';
+  src: url('/fonts/martian-100_800-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* The schema: a database diagram on a dark editor ground */
+  --ground: #0e1320;          /* ground */
+  --raised: #161d2e;          /* table bodies */
+  --ink: #e8ebf1;             /* ink */
+  --muted: #9aa3b5;           /* types, captions */
+  --line: rgb(232 235 241 / 0.16); /* hairlines, relations at rest */
+  --key: #0ef77b;             /* primary key green: accent, used rarely */
+
+  --c-bg: var(--ground);
+  --c-fg: var(--ink);
+  --c-muted: var(--muted);
+  --c-line: var(--line);
+  --c-accent: var(--key);
+  --c-curtain: var(--ink);
+
+  --f-display: 'Martian', ui-monospace, 'SF Mono', Menlo, monospace;
+  --f-mono: 'Martian', ui-monospace, 'SF Mono', Menlo, monospace;
+  --f-body: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --t-mega: clamp(3.4rem, 0.4rem + 9.6vw, 11.5rem);
+  --t-xl: clamp(2.4rem, 1.2rem + 4.4vw, 6rem);
+  --t-l: clamp(1.75rem, 1.2rem + 2vw, 3.25rem);
+  --t-m: clamp(1.2rem, 1rem + 0.7vw, 1.6rem);
+  --t-body: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --t-s: 0.875rem;
+  --t-xs: 0.8125rem;
+
+  --u: clamp(0.5rem, 0.35rem + 0.6vw, 1rem);
+  --gutter: clamp(1rem, 0.6rem + 1.6vw, 2.5rem);
+  --radius: 0px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.87, 0, 0.13, 1);
+
+  --z-content: 1;
+  --z-header: 50;
+  --z-preview: 60;
+  --z-curtain: 90;
+}

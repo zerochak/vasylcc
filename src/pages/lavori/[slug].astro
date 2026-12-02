@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Schema from '../../components/Schema.astro';
+import { projects, projectSchemas } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, i } }));
+}
+const { p, i } = Astro.props;
+const next = projects[(i + 1) % projects.length];
+const host = p.url ? new URL(p.url).host : null;
+const tables = projectSchemas[p.slug].tables.length;
+---
+<Base title={p.name} description={p.summary} current="lavori">
+  <article class="case">
+    <header class="case__hero grid">
+      <p class="case__crumb"><a class="key-link" href="/#lavori">Lavori</a> <span aria-hidden="true">/</span> <span class="tnum">{String(i + 1).padStart(2, '0')}</span></p>
+      <h1 class="case__name" data-split="chars" data-intro>{p.name}</h1>
+      <p class="case__summary" data-reveal="up" data-intro data-delay="0.3">{p.summary}</p>
+      <dl class="case__meta" data-reveal="up" data-intro data-delay="0.45">
+        <div><dt>Anni</dt><dd>{p.years}</dd></div>
+        <div><dt>Ruolo</dt><dd>{p.role}</dd></div>
+        <div><dt>Stack</dt><dd>{p.stack.join(', ')}</dd></div>
+        <div><dt>Sito</dt><dd>{host ? <a class="key-link" href={p.url} rel="noopener" target="_blank">{host}</a> : 'Non pubblico'}</dd></div>
+      </dl>
+      <figure class="case__schema">
+        <Schema schema={projectSchemas[p.slug]} mode="intro" reflow />
+        <figcaption>Fig. 2. Il modello dati in {tables} tabelle, semplificato.</figcaption>
+      </figure>
+    </header>
+
+    {p.shots.desk && (
+      <section class="case__media grid" aria-label="Schermate">
+        <figure class="shot shot--desk" data-reveal="clip">
+          <Image src={p.shots.desk} alt={`La home page di ${p.name} su desktop`} widths={[720, 1200, 1800]} sizes="(min-width: 768px) 66vw, 100vw" loading="lazy" />
+          <figcaption>Home page su desktop, dicembre 2026.</figcaption>
+        </figure>
+        {p.shots.mob && (
+          <figure class="shot shot--mob" data-reveal="clip" data-delay="0.15">
+            <Image src={p.shots.mob} alt={`La home page di ${p.name} su telefono`} widths={[390, 780]} sizes="(min-width: 768px) 22vw, 60vw" loading="lazy" />
+            <figcaption>La stessa pagina su telefono.</figcaption>
+          </figure>
+        )}
+      </section>
+    )}
+
+    <section class="case__body grid" aria-label="Il progetto">
+      {p.body.map((b) => (
+        <div class="case__block" data-reveal="up">
+          <h2 class="case__h">{b.heading}</h2>
+          <p>{b.text}</p>
+        </div>
+      ))}
+    </section>
+
+    <nav class="case__next" aria-label="Progetto successivo">
+      <a class="next" href={`/lavori/${next.slug}/`}>
+        <span class="next__text">
+          <span class="next__label">Prossimo lavoro</span>
+          <span class="next__name">{next.name}</span>
+          <span class="next__what">{next.what}</span>
+        </span>
+        <Schema schema={projectSchemas[next.slug]} mode="static" class="next__schema" />
+      </a>
+    </nav>
+  </article>
+</Base>

@@ -1,0 +1,37 @@
+---
+// A database diagram. Tables are DOM (crisp text), relations are SVG paths the driver
+// (motion/schema.ts) routes every frame. Decorative: the page text says the same thing.
+import type { Schema } from '../data/site';
+interface Props {
+  schema: Schema;
+  mode: 'intro' | 'static';
+  class?: string;
+  reflow?: boolean; // phones: rearrange into two columns
+}
+const { schema, mode, class: cls, reflow = false } = Astro.props;
+---
+<div class:list={['schema', cls]} data-schema={mode} data-reflow={reflow || undefined} aria-hidden="true" style={`--sw:${schema.w};--sh:${schema.h}`}>
+  <div class="schema__plane" style={`width:${schema.w}px;height:${schema.h}px`}>
+    <svg class="schema__rels" viewBox={`0 0 ${schema.w} ${schema.h}`} width={schema.w} height={schema.h}>
+      {schema.rels.map(([from, to]) => (
+        <g class="rel" data-from={from} data-to={to}>
+          <path class="rel__line" pathLength="1" />
+          <path class="rel__ends" />
+        </g>
+      ))}
+    </svg>
+    {schema.tables.map((t) => (
+      <div class:list={['tbl', { 'tbl--ghost': t.ghost }]} data-tbl={t.name} data-x={`${t.x}px`} data-y={`${t.y}px`} style={`left:${t.x}px;top:${t.y}px`}>
+        <span class="tbl__name">{t.name}</span>
+        <ul class="tbl__cols">
+          {t.cols.map((c) => (
+            <li data-col={c.n} class:list={[c.k]}>
+              <span class="tbl__col">{c.n}</span>
+              <span class="tbl__type">{c.t}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>

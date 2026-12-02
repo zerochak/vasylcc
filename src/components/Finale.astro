@@ -1,0 +1,23 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer id="contatti" class="finale">
+  <div class="finale__inner grid">
+    <p class="finale__sql" aria-hidden="true">INSERT INTO progetti (cliente, idea) VALUES ('tu', '<span class="finale__caret">?</span>');</p>
+    <h2 class="finale__h">Hai un gestionale da costruire, o uno da rimettere in piedi?</h2>
+    <a class="finale__mail" href={`mailto:${site.email}`}>
+      <span class="finale__mail-label">Scrivimi</span>
+      <span class="finale__mail-addr">{site.email}</span>
+    </a>
+    <p class="finale__note">Rispondo entro 24 ore, anche solo per dirti se il progetto fa per me.</p>
+    <ul class="finale__links">
+      <li><a class="u-link" href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
+      <li><a class="u-link" href={`mailto:${site.email}`}>Email</a></li>
+    </ul>
+    <p class="finale__colophon">
+      Martian Mono e Switzer. Costruito con Astro e GSAP. Gli schemi sono disegnati dal codice: quelli dei progetti sono semplificati.
+    </p>
+    <p class="finale__copy">© {year} {site.name}, {site.city}</p>
+  </div>
+</footer>

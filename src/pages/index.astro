@@ -1,34 +1,149 @@
 ---
+import { getImage, Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Background from '../components/Background.astro';
-import Hero from '../components/Hero.astro';
-import Projects from '../components/Projects.astro';
-import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
+import Schema from '../components/Schema.astro';
+import { site, projects, facts, path, skills, heroSchema, heroMigrations, projectSchemas, crop } from '../data/site';
+
+const previews = await Promise.all(
+  projects.map(async (p) => (p.shots.desk ? (await getImage({ src: p.shots.desk, width: 720, format: 'webp' })).src : undefined)),
+);
+const online = projects.filter((p) => p.status === 'online').length;
 ---
-
 <Base>
-  <Background />
+  <section class="hero" data-hero aria-labelledby="hero-name">
+    <div class="hero__stage grid">
+      <div class="hero__diagram">
+        <Schema schema={heroSchema} mode="intro" class="hero__schema" />
+        <ol class="migrate" aria-hidden="true">
+          {heroMigrations.map((m) => (
+            <li data-migration><span class="migrate__name">{m}</span><span class="migrate__status">DONE</span></li>
+          ))}
+        </ol>
+      </div>
+      <div class="hero__text">
+        <p class="hero__role" data-split="lines" data-intro data-delay="0.2">{site.role} a {site.city}</p>
+        <h1 id="hero-name" class="hero__name">
+          <span class="hero__first">{site.first}</span>
+          <span class="hero__last">{site.last}</span>
+        </h1>
+        <p class="hero__intro" data-reveal="up" data-intro data-delay="0.45">{site.intro}</p>
+        <div class="hero__actions" data-reveal="up" data-intro data-delay="0.6">
+          <a class="btn" href={`mailto:${site.email}`}><span class="btn__label">Scrivimi</span></a>
+          <a class="key-link hero__work" href="#lavori">Vedi i lavori</a>
+        </div>
+      </div>
+      <p class="hero__status">
+        <span class="pin" aria-hidden="true"></span>
+        {site.available ? 'Disponibile per nuovi progetti' : 'Al momento non disponibile'}
+      </p>
+      <p class="hero__fig">
+        <span class="hero__fig-n">Fig. 1</span>
+        Lo schema di questo sito. Migrazioni eseguite: <span class="tnum" data-migrated>0 di 6</span>
+      </p>
+    </div>
+  </section>
 
-  <main>
-    <!-- 1 -->
-    <section id="home" data-section class="section">
-      <Hero />
-    </section>
+  <section class="method grid" aria-labelledby="method-h">
+    <h2 id="method-h" class="method__h" data-split="lines">Prima lo schema, poi il codice.</h2>
+    <div class="method__body">
+      <p data-split="lines">
+        Ogni gestionale che ho costruito è partito da un foglio con tabelle e frecce: ordini, clienti, fatture, spedizioni,
+        e le chiavi che li tengono insieme. Se lo schema è giusto, il resto del software si scrive quasi da solo. Se è sbagliato, nessun framework lo salva.
+      </p>
+      <p data-split="lines" data-delay="0.1">
+        Per questo parto dai dati e dalle relazioni tra i sistemi: SDI, corrieri, pagamenti, macchine in fabbrica.
+        Poi vengono le API, l’interfaccia e il deploy. E la manutenzione, che dura più di tutto il resto.
+      </p>
+    </div>
+  </section>
 
-    <!-- 2 -->
-    <section id="lavori" data-section class="section">
-      <Projects />
-    </section>
+  <section id="lavori" class="work" aria-labelledby="work-h">
+    <div class="work__head grid">
+      <h2 id="work-h" class="h-xl">Lavori</h2>
+      <p class="work__meta"><span class="tnum">{projects.length}</span> righe, <span class="tnum">{online}</span> con un sito pubblico. Chi non ce l’ha mostra il suo schema.</p>
+    </div>
+    <div class="index__head" aria-hidden="true">
+      <span>id</span><span>nome</span><span>descrizione</span><span>anni</span><span>stato</span>
+    </div>
+    <ol class="index" data-index>
+      {projects.map((p, i) => (
+        <li>
+          <a class="row" href={`/lavori/${p.slug}/`} data-row data-preview={previews[i]} data-slug={p.slug}>
+            <span class="row__n tnum" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="row__name">{p.name}</span>
+            <span class="row__what">{p.what}</span>
+            <span class="row__years">{p.years}</span>
+            <span class:list={['row__status', { 'is-soon': p.status !== 'online' }]}>{p.status === 'online' ? 'Online' : 'In arrivo'}</span>
+            <span class="row__thumb" aria-hidden="true">
+              {p.shots.desk ? (
+                <Image src={p.shots.desk} alt="" widths={[240, 480]} sizes="120px" loading="lazy" />
+              ) : (
+                <Schema schema={crop(projectSchemas[p.slug], 2)} mode="static" class="schema--thumb" />
+              )}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="preview" data-preview-box aria-hidden="true">
+      <img src={previews.find(Boolean)} alt="" width="720" height="450" loading="lazy" />
+      {projects.filter((p) => !p.shots.desk).map((p) => (
+        <div class="preview__schema" data-preview-schema={p.slug}>
+          <Schema schema={projectSchemas[p.slug]} mode="static" class="schema--thumb" />
+        </div>
+      ))}
+    </div>
+  </section>
 
-    <!-- 3 -->
-    <section id="profilo" data-section class="section">
-      <About />
-    </section>
+  <section id="profilo" class="profile" aria-labelledby="profile-h">
+    <div class="profile__top grid">
+      <h2 id="profile-h" class="h-xl">Profilo</h2>
+      <div class="profile__bio">
+        <p class="profile__lead" data-split="lines">
+          Scrivo software dal 2015, sempre a Isernia. Lavoro da solo, dall’analisi dei requisiti alla messa in produzione, e resto anche dopo: la manutenzione fa parte del lavoro.
+        </p>
+        <p data-reveal="up">
+          Ho iniziato in Novus Studios tra ERP, siti Laravel e un hosting Linux tutto in container. Dal 2019 sviluppo Labeldoo e l’infrastruttura di Grafica Isernina.
+          Dal 2022 lavoro in proprio con HydraLabs su gestionali, SaaS e integrazioni per aziende di logistica, noleggio e produzione.
+        </p>
+      </div>
+      <dl class="facts">
+        {facts.map((f) => (
+          <div class="fact" data-reveal="up">
+            <dt>{f.label}</dt>
+            <dd class="tnum">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
 
-    <!-- 4 -->
-    <section id="contatti" data-section class="section">
-      <Contact />
-    </section>
-  </main>
+    <div class="path grid">
+      <h3 class="h-m path__h">Percorso</h3>
+      <ol class="path__list">
+        {path.map((r) => (
+          <li class="stop" data-reveal="up">
+            <p class="stop__years tnum">{r.years}</p>
+            <h4 class="stop__role">{r.role}</h4>
+            <p class="stop__org">{r.org}</p>
+            <p class="stop__text">{r.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="threads grid">
+      <h3 class="h-m threads__h">Competenze</h3>
+      <div class="threads__list">
+        {skills.map((s) => (
+          <div class="thread" data-reveal="clip">
+            <h4 class="thread__label">{s.label}</h4>
+            <ul class="thread__items">
+              {s.items.map((it) => <li>{it}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="threads__more"><a class="u-link" href={site.linkedin} rel="noopener" target="_blank">Il curriculum completo è su LinkedIn</a></p>
+    </div>
+  </section>
 </Base>
